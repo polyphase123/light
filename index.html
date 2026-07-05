@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d12">
+<title>Lux Lab — Color Temperature, Lumens & Lux Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg-fx" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+  <span class="grain"></span>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <h1>Lux Lab</h1>
+  </div>
+  <p class="tagline">Color Temperature · Lumens · Lux — explained through light</p>
+  <p class="header-credit">Programmed and designed by <strong>Engr. Franz Xyrlo I. Tobias, PEE</strong></p>
+  <button class="present-btn" id="presentToggle" type="button">🖥️ Presentation Mode</button>
+</header>
+
+<nav class="quicknav" id="quicknav" aria-label="Section navigation">
+  <a href="#concepts" data-target="concepts">Learn</a>
+  <a href="#simulator" data-target="simulator">Simulate</a>
+  <a href="#toolkit" data-target="toolkit">Toolkit</a>
+  <a href="#presets" data-target="presets">Places</a>
+  <a href="#compare" data-target="compare">Reference</a>
+</nav>
+
+<main>
+
+  <!-- INTRO / CONCEPT CARDS -->
+  <p class="kicker reveal" id="concepts">Step 01 · Learn</p>
+  <section class="concepts" aria-label="Core concepts">
+    <article class="concept-card reveal" style="--d:0s">
+      <div class="concept-icon temp-icon"><span></span></div>
+      <h2>Color Temperature</h2>
+      <p class="unit">measured in Kelvin (K)</p>
+      <p>The <strong>hue</strong> of the light — from warm amber candlelight to cool blue daylight. Low K = warm/orange. High K = cool/blue.</p>
+    </article>
+    <article class="concept-card reveal" style="--d:0.08s">
+      <div class="concept-icon lumens-icon"><span></span></div>
+      <h2>Lumens</h2>
+      <p class="unit">total light output</p>
+      <p>How much visible light a source <strong>emits in total</strong>, in every direction. This is the raw power of the bulb itself.</p>
+    </article>
+    <article class="concept-card reveal" style="--d:0.16s">
+      <div class="concept-icon lux-icon"><span></span></div>
+      <h2>Lux</h2>
+      <p class="unit">lm / m² on a surface</p>
+      <p>How much of that light actually <strong>lands on a surface</strong> — it depends on lumens, distance, and room size.</p>
+    </article>
+  </section>
+
+  <!-- MAIN SIMULATOR -->
+  <p class="kicker reveal" id="simulator">Step 02 · Simulate</p>
+  <section class="simulator reveal" aria-label="Lighting simulator">
+
+    <div class="room-stage">
+      <div class="room" id="room">
+        <div class="ceiling"></div>
+        <div class="rail" id="rail"></div>
+        <div class="fixture" id="fixture">
+          <div class="cord" id="cord"></div>
+          <div class="glow" id="glow"></div>
+          <div class="bulb" id="bulb"></div>
+        </div>
+        <div class="light-cone" id="lightCone"></div>
+        <div class="floor"></div>
+        <div class="furniture table"></div>
+        <div class="furniture sofa"></div>
+        <div class="furniture plant">🌿</div>
+        <div class="wall-art"></div>
+        <div class="surface-meter" id="surfaceMeter">
+          <span class="meter-label">Surface Lux</span>
+          <span class="meter-value" id="luxReadout">0</span>
+          <span class="meter-unit" id="luxUnit">lx</span>
+        </div>
+        <div class="compliance-badge" id="complianceBadge">—</div>
+      </div>
+      <p class="room-caption" id="roomCaption">A generic living space — adjust the controls or pick a preset below.</p>
+
+      <div class="floorplan-wrap">
+        <div class="floorplan-head">
+          <span>Top-down Floor Plan</span>
+          <span id="floorplanDims">4.0 × 2.5 m</span>
+        </div>
+        <div class="floorplan" id="floorplan"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+
+      <div class="control-block">
+        <div class="control-head">
+          <label for="ctSlider">Color Temperature</label>
+          <output id="ctValue">3000 K</output>
+        </div>
+        <div class="ct-spectrum" aria-hidden="true"></div>
+        <input type="range" id="ctSlider" min="1800" max="6500" step="10" value="3000">
+        <div class="scale-labels">
+          <span>1800K<br>Candle</span>
+          <span>2700K<br>Warm</span>
+          <span>4000K<br>Neutral</span>
+          <span>6500K<br>Daylight</span>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <div class="control-head">
+          <label for="lumSlider">Lumens (per fixture)</label>
+          <output id="lumValue">1200 lm</output>
+        </div>
+        <input type="range" id="lumSlider" min="50" max="4000" step="10" value="1200">
+        <div class="scale-labels">
+          <span>50lm<br>Candle</span>
+          <span>800lm<br>60W bulb</span>
+          <span>1600lm<br>100W bulb</span>
+          <span>4000lm<br>Floodlight</span>
+        </div>
+      </div>
+
+      <div class="control-block dual">
+        <div class="half">
+          <div class="control-head">
+            <label for="lengthSlider">Room Length</label>
+            <output id="lengthValue">4.0 m</output>
+          </div>
+          <input type="range" id="lengthSlider" min="1.5" max="14" step="0.1" value="4">
+        </div>
+        <div class="half">
+          <div class="control-head">
+            <label for="widthSlider">Room Width</label>
+            <output id="widthValue">2.5 m</output>
+          </div>
+          <input type="range" id="widthSlider" min="1.5" max="14" step="0.1" value="2.5">
+        </div>
+        <div class="area-readout">Area: <strong id="areaValue">10 m²</strong></div>
+      </div>
+
+      <div class="control-block">
+        <div class="control-head">
+          <label for="distSlider">Mounting Height</label>
+          <output id="distValue">2.4 m</output>
+        </div>
+        <input type="range" id="distSlider" min="0.5" max="6" step="0.1" value="2.4">
+        <div class="scale-labels">
+          <span>0.5m<br>Desk lamp</span>
+          <span>2.4m<br>Ceiling</span>
+          <span>6m<br>Warehouse</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="readout-strip">
+      <div class="readout">
+        <span class="readout-tag" id="tempTag">Neutral White</span>
+        <span class="readout-sub">Perceived hue</span>
+      </div>
+      <div class="readout">
+        <span class="readout-tag" id="brightnessTag">Moderate</span>
+        <span class="readout-sub">Perceived brightness</span>
+      </div>
+      <div class="readout">
+        <span class="readout-tag" id="matchTag">—</span>
+        <span class="readout-sub">Closest matching preset</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECT TOOLKIT -->
+  <p class="kicker reveal" id="toolkit">Step 03 · Pro Tools</p>
+  <section class="toolkit" aria-label="Professional lighting design tools">
+    <h2 class="section-title">Architect's Toolkit</h2>
+    <p class="section-sub">20 professional controls and analyses used in real lighting design — layout, fixture specs, energy, compliance, and presentation.</p>
+
+    <div class="toolkit-grid">
+
+      <!-- 1: Fixtures & Layout -->
+      <article class="toolkit-card reveal" style="--d:0s">
+        <h3>💡 Fixtures &amp; Layout</h3>
+        <div class="control-block">
+          <div class="control-head"><label for="fixtureCountSlider">Fixture Count</label><output id="fixtureCountValue">1</output></div>
+          <input type="range" id="fixtureCountSlider" min="1" max="12" step="1" value="1">
+        </div>
+        <div class="control-block">
+          <div class="control-head"><label for="mountingSelect">Mounting Type</label></div>
+          <select id="mountingSelect">
+            <option value="recessed">Recessed Downlight</option>
+            <option value="pendant">Pendant</option>
+            <option value="track">Track Spot</option>
+            <option value="sconce">Wall Sconce</option>
+            <option value="troffer">Troffer Panel</option>
+          </select>
+        </div>
+        <div class="control-block">
+          <div class="control-head"><label for="beamSlider">Beam Angle</label><output id="beamValue">100°</output></div>
+          <input type="range" id="beamSlider" min="15" max="120" step="1" value="100">
+        </div>
+      </article>
+
+      <!-- 2: Dimming & Power -->
+      <article class="toolkit-card reveal" style="--d:0.05s">
+        <h3>🔌 Dimming &amp; Power</h3>
+        <div class="control-block">
+          <div class="control-head"><label for="dimSlider">Dimming Level</label><output id="dimValue">100%</output></div>
+          <input type="range" id="dimSlider" min="5" max="100" step="1" value="100">
+        </div>
+        <div class="control-block">
+          <div class="control-head"><label for="wattSlider">Wattage / fixture</label><output id="wattValue">12 W</output></div>
+          <input type="range" id="wattSlider" min="3" max="150" step="1" value="12">
+        </div>
+        <div class="mini-metrics">
+          <div><span id="efficacyValue">100</span><small>lm/W efficacy</small></div>
+          <div><span id="totalWattValue">12 W</span><small>total draw</small></div>
+        </div>
+      </article>
+
+      <!-- 3: Energy Cost -->
+      <article class="toolkit-card reveal" style="--d:0.1s">
+        <h3>💰 Energy Cost</h3>
+        <div class="control-block">
+          <div class="control-head"><label for="hoursSlider">Hours in use / day</label><output id="hoursValue">10 h</output></div>
+          <input type="range" id="hoursSlider" min="1" max="24" step="1" value="10">
+        </div>
+        <div class="control-block">
+          <div class="control-head"><label for="rateSlider">Electricity rate</label><output id="rateValue">$0.16/kWh</output></div>
+          <input type="range" id="rateSlider" min="0.05" max="0.45" step="0.01" value="0.16">
+        </div>
+        <div class="mini-metrics">
+          <div><span id="kwhDayValue">0.12</span><small>kWh / day</small></div>
+          <div><span id="costYearValue">$7</small></div>
+        </div>
+      </article>
+
+      <!-- 4: Color Quality -->
+      <article class="toolkit-card reveal" style="--d:0.15s">
+        <h3>🎨 Color Rendering</h3>
+        <div class="control-block">
+          <div class="control-head"><label for="criSlider">CRI (Color Accuracy)</label><output id="criValue">90</output></div>
+          <input type="range" id="criSlider" min="60" max="100" step="1" value="90">
+        </div>
+        <div class="cri-swatches" id="criSwatches"></div>
+        <p class="toolkit-note">Higher CRI renders skin tones, food, and finishes more true-to-life. Below 80 is not recommended for retail or hospitality.</p>
+      </article>
+
+      <!-- 5: Surfaces & Daylight -->
+      <article class="toolkit-card reveal" style="--d:0.2s">
+        <h3>🪟 Surfaces &amp; Daylight</h3>
+        <div class="control-block">
+          <div class="control-head"><label for="reflectSlider">Wall/Ceiling Reflectance</label><output id="reflectValue">50%</output></div>
+          <input type="range" id="reflectSlider" min="10" max="90" step="1" value="50">
+        </div>
+        <div class="control-block">
+          <div class="control-head"><label for="daylightSlider">Daylight Contribution</label><output id="daylightValue">0%</output></div>
+          <input type="range" id="daylightSlider" min="0" max="100" step="1" value="0">
+        </div>
+      </article>
+
+      <!-- 6: Circadian -->
+      <article class="toolkit-card reveal" style="--d:0.25s">
+        <h3>🌗 Circadian Simulation</h3>
+        <label class="toggle-row">
+          <input type="checkbox" id="circadianToggle">
+          <span>Auto-adjust CT &amp; dimming by time of day</span>
+        </label>
+        <div class="control-block">
+          <div class="control-head"><label for="timeSlider">Time of Day</label><output id="timeValue">12:00</output></div>
+          <input type="range" id="timeSlider" min="6" max="22" step="0.5" value="12">
+        </div>
+      </article>
+
+      <!-- 7: Zone & Compliance -->
+      <article class="toolkit-card reveal" style="--d:0.3s">
+        <h3>📐 Zone &amp; Compliance</h3>
+        <div class="zone-chips" id="zoneChips">
+          <button type="button" class="zone-chip active" data-zone="ambient">Ambient</button>
+          <button type="button" class="zone-chip" data-zone="task">Task</button>
+          <button type="button" class="zone-chip" data-zone="accent">Accent</button>
+        </div>
+        <div class="compliance-line" id="complianceLine">Target 100–300 lx · —</div>
+        <div class="metric-row">
+          <span class="metric-tag" id="glareTag">Glare: Low</span>
+          <span class="metric-tag" id="shadowTag">Shadow: Soft</span>
+        </div>
+      </article>
+
+      <!-- 8: Units, Compare & Export -->
+      <article class="toolkit-card reveal" style="--d:0.35s">
+        <h3>🛠️ Units, Compare &amp; Export</h3>
+        <label class="toggle-row">
+          <input type="checkbox" id="unitToggle">
+          <span>Show footcandles instead of lux</span>
+        </label>
+        <div class="compare-buttons">
+          <button type="button" class="tk-btn" id="saveSchemeA">Save as Scheme A</button>
+          <button type="button" class="tk-btn" id="saveSchemeB">Save as Scheme B</button>
+        </div>
+        <div class="compare-table-wrap">
+          <table class="compare-mini" id="compareMiniTable">
+            <thead><tr><th></th><th>Scheme A</th><th>Scheme B</th></tr></thead>
+            <tbody>
+              <tr><td>Kelvin</td><td id="cmpA_k">—</td><td id="cmpB_k">—</td></tr>
+              <tr><td>Lux</td><td id="cmpA_lux">—</td><td id="cmpB_lux">—</td></tr>
+              <tr><td>Watts</td><td id="cmpA_w">—</td><td id="cmpB_w">—</td></tr>
+              <tr><td>$/yr</td><td id="cmpA_c">—</td><td id="cmpB_c">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button type="button" class="tk-btn tk-btn-primary" id="exportSpec">⬇ Export Spec Sheet</button>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- PRESETS -->
+  <p class="kicker reveal" id="presets">Step 04 · Explore</p>
+  <section class="presets reveal" aria-label="Real-world lighting presets">
+    <h2 class="section-title">Try a real place</h2>
+    <p class="section-sub">Every venue lights a room differently on purpose. Tap one to load its real-world specs into the simulator above.</p>
+
+    <div class="preset-grid" id="presetGrid"></div>
+  </section>
+
+  <!-- COMPARISON TABLE -->
+  <p class="kicker reveal" id="compare">Step 05 · Reference</p>
+  <section class="compare reveal" aria-label="Comparison table">
+    <h2 class="section-title">Side-by-side reference</h2>
+    <div class="table-wrap">
+      <table id="compareTable">
+        <thead>
+          <tr><th>Venue</th><th>Kelvin</th><th>Lumens/fixture</th><th>Typical Lux</th><th>Why</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Lux Lab — an interactive explainer for Color Temperature, Lumens, and Lux. Built for iPad, iPhone, Android and desktop.</p>
+    <p class="credit">Programmed and designed by <strong>Engr. Franz Xyrlo I. Tobias, PEE</strong></p>
+  </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
